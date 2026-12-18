@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة حرب 2019</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="container">
+
+    <!-- الصفحة الرئيسية -->
+    <section id="homePage" class="page active">
+        <h1 class="main-title">لعبة حرب 2019</h1>
+        <p class="subtitle">مرحباً بكم في لعبة حفتر وبركان الغضب</p>
+        <p>لعبة بركان الغضب VS قوات حفتر.</p>
+        <button onclick="showPage('setupPage')">ابدأ اللعبة</button>
+    </section>
+
+    <!-- إعداد اللاعبين -->
+    <section id="setupPage" class="page">
+        <h2>إعداد اللعبة</h2>
+
+        <label for="playerCount">كم واحد بيلعب؟</label>
+        <input type="number" id="playerCount" min="4" max="30" value="6">
+
+        <button onclick="createPlayerInputs()">إدخال اللاعبين</button>
+
+        <div id="playersForm"></div>
+
+        <button id="savePlayersBtn" class="hidden" onclick="savePlayers()">
+            كمل
+        </button>
+
+        <div id="playersSummary" class="result hidden"></div>
+
+        <div id="rolesSetup" class="hidden">
+            <h3>توزيع الأدوار</h3>
+            <p>حددي عدد كل دور، ولازم مجموع الأدوار يساوي عدد النفار.</p>
+
+            <div class="role-input">
+                <label for="mafiaCount">تبع حفتر</label>
+                <input type="number" id="mafiaCount" min="1" value="1">
+            </div>
+
+            <div class="role-input">
+                <label for="doctorCount">دكتور العازة</label>
+                <input type="number" id="doctorCount" min="0" value="1">
+            </div>
+
+            <div class="role-input">
+                <label for="investigatorCount">النائب العام</label>
+                <input type="number" id="investigatorCount" min="0" value="1">
+            </div>
+
+            <div class="role-input">
+                <label for="citizenCount">تبع بركان الغضب</label>
+                <input type="number" id="citizenCount" min="0" value="3">
+            </div>
+
+            <p id="roleMessage" class="error"></p>
+
+            <button onclick="confirmRoles()">أكدوا الأدوار وابدوا التوزيع</button>
+        </div>
+
+        <button class="secondary" onclick="showPage('homePage')">رجوع</button>
+    </section>
+
+    <!-- توزيع الأدوار -->
+    <section id="distributionPage" class="page">
+        <h2>هي كل واحد ومهنته</h2>
+        <p id="distributionCounter"></p>
+
+        <div class="role-card" onclick="revealRole()">
+            <div id="cardInner" class="card-inner">
+                <div class="card-front">
+                    <h3 id="currentPlayerName"></h3>
+                    <p>رص عالبطاقة باش تعرف دورك.</p>
+                </div>
+
+                <div class="card-back">
+                    <h2 id="currentRole"></h2>
+                    <p>متوريش دورك لحد! احفظه مليح.</p>
+                </div>
+            </div>
+        </div>
+
+        <button id="nextPlayerButton" onclick="nextPlayer()" class="hidden">
+            اللاعب لبعده
+        </button>
+
+        <button id="finishDistributionButton" onclick="finishDistribution()" class="hidden">
+            كملنا توزيع
+        </button>
+    </section>
+
+    <!-- لوحة الحاكم -->
+    <section id="hostPage" class="page">
+        <h2>لوحة الحاكم</h2>
+
+        <div class="host-info">
+            <span>الشوط: <strong id="hostRound">1</strong></span>
+            <span id="hostPhase">الليل 🌙</span>
+            <span>الخطوة: <strong id="hostStepNumber">1</strong></span>
+        </div>
+
+        <div class="host-instruction">
+            <h3 id="hostInstructionTitle"></h3>
+            <p id="hostInstructionText"></p>
+        </div>
+
+        <div id="mafiaLookup" class="host-action hidden">
+            <h3>اختيار الشخص يلي بتصفيه قوات حفتر</h3>
+            <p>اختاروا الشخص يلي تبو تصفوه.</p>
+            <select id="mafiaTarget"></select>
+            <button onclick="confirmMafiaTarget()">متأكد اي</button>
+            <p id="mafiaResult" class="result hidden"></p>
+        </div>
+
+        <div id="doctorLookup" class="host-action hidden">
+            <h3>اختيار دكتور العازة</h3>
+            <p>اختار الشخص يلي تبي تعالجه.</p>
+            <select id="doctorTarget"></select>
+            <button onclick="confirmDoctorTarget()">متأكد اي</button>
+            <p id="doctorResult" class="result hidden"></p>
+        </div>
+
+        <div id="investigatorLookup" class="host-action hidden">
+            <h3>النائب العام</h3>
+            <p>اختار واحد باش تعرف ملفه.</p>
+            <select id="investigatedPlayer"></select>
+            <button onclick="checkInvestigatedPlayer()">اعرف ملفه</button>
+
+            <div id="investigatorResult" class="result hidden">
+                <h3>ملف اللاعب</h3>
+                <p>ملف هذا اللاعب هو:</p>
+                <h2 id="investigatedRole"></h2>
+                <p>قول المعلومة للنائب العام بالسر.</p>
+            </div>
+        </div>
+
+        <div id="nightResultPanel" class="host-action hidden">
+            <h3>العار لصار في الليل</h3>
+            <p id="nightResultText"></p>
+            <button onclick="startVoting()">ابدوا التصويت</button>
+        </div>
+
+        <div id="votingPanel" class="host-action hidden">
+            <h3 id="votingTitle">تصويت النهار</h3>
+            <p id="votingInstruction"></p>
+
+            <div id="votingControls">
+                <label for="voterSelect">النفر يلي بيصوت توا</label>
+                <select id="voterSelect"></select>
+
+                <label for="voteTarget">اختار النفر يلي تحسه معا حفتر</label>
+                <select id="voteTarget"></select>
+
+                <button onclick="submitVote()">تأكيد التصويت</button>
+            </div>
+
+            <p id="voteProgress" class="hint"></p>
+            <div id="voteResult" class="result hidden"></div>
+
+            <button id="continueAfterVoteButton" class="hidden" onclick="continueAfterVote()">
+                كمل
+            </button>
+        </div>
+
+        <div id="dayResultPanel" class="host-action hidden">
+            <h3>نتيجة التصويت</h3>
+            <p id="dayResultText"></p>
+            <button onclick="checkWinnerAfterDay()">كمل</button>
+        </div>
+
+        <div id="gameOverPanel" class="host-action hidden">
+            <h2 id="winnerTitle"></h2>
+            <p id="winnerText"></p>
+            <button onclick="restartGame()">هي نلعبوا مرة تانية</button>
+        </div>
+
+        <div class="host-buttons" id="hostNavigation">
+            <button id="hostPreviousButton" class="secondary" onclick="previousHostStep()">
+                اللي قبله
+            </button>
+            <button id="hostNextButton" onclick="nextHostStep()">
+                اللي بعده
+            </button>
+        </div>
+
+        <button id="newRoundButton" class="hidden" onclick="startNewRound()">
+            يلا نلعبوا شوط جديد
+        </button>
+
+        <button class="secondary" onclick="showAlivePlayers()" id="alivePlayersButton">
+            النفار يلي مزالو عايشين
+        </button>
+
+        <div id="alivePlayersPanel" class="result hidden"></div>
+
+        <button class="secondary" onclick="showPage('homePage')">ارجع للرئيسية</button>
+    </section>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
